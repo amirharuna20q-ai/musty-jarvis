@@ -1,186 +1,98 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<meta name="description" content="MUSTY JARVIS — your personal AI companion">
+<link rel="manifest" href="manifest.webmanifest">
 <title>MUSTY JARVIS</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#050b16;color:#e8f5ff;
- font-family:Arial,sans-serif;min-height:100vh;
- display:flex;justify-content:center;
-}
-.app{width:100%;max-width:480px;padding:22px}
-header{text-align:center;padding:25px 0}
-h1{color:#39dfff;letter-spacing:5px}
-.sub{color:#799bb5;font-size:12px}
-.core{
- width:155px;height:155px;border-radius:50%;
- margin:25px auto;background:#071e32;
- border:3px solid #20cfff;
- box-shadow:0 0 35px #00bfff66,inset 0 0 25px #00bfff55;
- display:flex;align-items:center;justify-content:center;
- font-size:48px;
- animation:pulse 3s infinite;
-}
-@keyframes pulse{
- 50%{box-shadow:0 0 55px #00cfff99,inset 0 0 35px #00cfff77}
-}
-.status{text-align:center;color:#39dfff;font-size:13px}
-.panel{
- background:#0c1929;border:1px solid #193b57;
- border-radius:15px;padding:15px;margin-top:20px;
-}
-#chat{height:240px;overflow:auto;font-size:14px}
-.msg{padding:10px;margin:8px 0;border-radius:10px;line-height:1.5}
-.jarvis{background:#102c42;color:#bdeaff}
-.user{background:#123d4a;text-align:right}
-input{
- width:100%;padding:14px;border-radius:10px;
- border:1px solid #246080;background:#071321;
- color:white;font-size:15px;outline:none
-}
-button{
- padding:13px;border:1px solid #20cfff;
- background:#09263a;color:#42dfff;
- border-radius:10px;font-weight:bold;
-}
-.controls{display:flex;gap:8px;margin-top:12px}
-.controls button{flex:1}
-button:active{background:#14506b}
-.small{text-align:center;color:#67859c;font-size:11px;margin-top:25px}
+:root{color-scheme:dark;--bg:#050b14;--panel:#0b1726;--panel2:#102238;--line:#1c3b55;--cyan:#54dcff;--blue:#268dff;--text:#eaf7ff;--muted:#8ba9bf;--danger:#ff647c;--good:#55e6b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#123a58 0%,#071321 42%,#040911 100%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.shell{max-width:960px;margin:auto;min-height:100vh;padding:16px 14px 24px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px}
+.brand{display:flex;align-items:center;gap:12px}.orb{width:46px;height:46px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 14px #35cfff88,inset 0 0 14px #35cfff55;display:grid;place-items:center;color:var(--cyan);font-weight:800;letter-spacing:-2px}
+h1{font-size:18px;letter-spacing:2px;margin:0}.sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:3px}
+.status{font-size:11px;color:var(--good);border:1px solid #285d55;border-radius:30px;padding:7px 10px;white-space:nowrap}
+.panel{background:linear-gradient(150deg,#0d1d30ed,#081321f2);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 35px #0005}
+.hero{padding:18px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+.hero h2{margin:0 0 5px;font-size:22px}.hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.core{width:74px;height:74px;border-radius:50%;border:1px solid #53dfff99;display:grid;place-items:center;position:relative;box-shadow:0 0 25px #22c9ff33,inset 0 0 20px #22c9ff22}
+.core:before,.core:after{content:"";position:absolute;border:1px solid #48cfff66;border-radius:50%;inset:7px}.core:after{inset:15px;border-color:#48cfff99}.core span{font-size:22px;color:var(--cyan);z-index:1}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px}
+.smallbtn,.action{border:1px solid var(--line);background:#10253a;color:var(--text);border-radius:12px;padding:9px 12px;font-size:12px}
+.smallbtn:active,.action:active{transform:scale(.98)}.smallbtn.active{border-color:var(--cyan);color:var(--cyan)}
+.chat{flex:1;min-height:300px;display:flex;flex-direction:column;overflow:hidden}
+.chathead{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.messages{padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:52vh;min-height:260px}
+.msg{max-width:88%;padding:12px 14px;border-radius:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.msg.jarvis{align-self:flex-start;background:#10263b;border:1px solid #21435d;border-bottom-left-radius:4px}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,#125b83,#17406a);border:1px solid #287da8;border-bottom-right-radius:4px}
+.msg small{display:block;color:#8eb8ce;font-size:10px;margin-bottom:5px;letter-spacing:1px}
+.typing{color:var(--muted);font-size:12px;padding:0 16px 10px;display:none}
+.composer{padding:12px;display:flex;gap:8px;border-top:1px solid var(--line);align-items:flex-end}
+#message{flex:1;min-height:44px;max-height:120px;resize:vertical;background:#071321;border:1px solid #25445d;border-radius:13px;color:var(--text);padding:12px;outline:none}
+#message:focus{border-color:var(--cyan)}.send{background:linear-gradient(135deg,#22bde8,#2878da);border:0;border-radius:13px;padding:0 17px;height:44px;color:#00111c;font-weight:800}
+.mic{height:44px;width:44px;border-radius:13px;background:#10253a;border:1px solid var(--line);color:var(--cyan);font-size:18px}.mic.listening{background:#4b1c2c;border-color:var(--danger);color:#fff}
+.footer{color:#6f8da5;font-size:11px;text-align:center;padding:4px}
+.modalback{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal{width:min(560px,100%);padding:18px;max-height:85vh;overflow:auto}.modal h3{margin:0 0 12px}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field textarea{background:#06111e;border:1px solid #25445d;border-radius:10px;color:var(--text);padding:11px;width:100%}.modalactions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}.note{font-size:12px;color:var(--muted);line-height:1.5}.danger{color:var(--danger)}
+@media(min-width:700px){.shell{padding-top:24px}.messages{max-height:58vh}.hero h2{font-size:26px}}
 </style>
 </head>
 <body>
-<div class="app">
-<header>
-<div class="sub">PERSONAL AI COMPANION</div>
-<h1>MUSTY JARVIS</h1>
-<div class="sub">YOUR SYSTEM IS ONLINE</div>
-</header>
-
-<div class="core">🤖</div>
-<div class="status" id="status">● SYSTEM READY</div>
-
-<div class="panel">
-<div id="chat">
-<div class="msg jarvis">Hello Boss. I am MUSTY JARVIS. How can I help you?</div>
+<div class="shell">
+<header><div class="brand"><div class="orb">MJ</div><div><h1>MUSTY JARVIS</h1><div class="sub">PERSONAL AI COMPANION</div></div></div><div class="status" id="status">● SYSTEM READY</div></header>
+<section class="panel hero"><div><h2>At your service, Boss.</h2><p>Your assistant is ready. Connect your secure AI endpoint in Settings to begin real AI conversations.</p></div><div class="core"><span>MJ</span></div></section>
+<section class="panel toolbar">
+<button class="smallbtn" id="settingsBtn">⚙ Settings</button><button class="smallbtn" id="voiceBtn">🔊 Voice: On</button><button class="smallbtn" id="memoryBtn">✦ Memory</button><button class="smallbtn" id="clearBtn">Clear chat</button><button class="smallbtn" id="installBtn" hidden>＋ Install app</button>
+</section>
+<section class="panel chat">
+<div class="chathead"><span>LIVE CONVERSATION</span><span id="connection">AI NOT CONNECTED</span></div>
+<div class="messages" id="messages" aria-live="polite"></div><div class="typing" id="typing">JARVIS is thinking…</div>
+<div class="composer"><button class="mic" id="micBtn" title="Speak">🎙</button><textarea id="message" rows="1" placeholder="Type a message to JARVIS…"></textarea><button class="send" id="sendBtn">SEND</button></div>
+</section>
+<div class="footer">MUSTY JARVIS • Your data stays in this browser unless you send a message to your AI endpoint.</div>
 </div>
-</div>
-
-<div class="panel">
-<input id="message" placeholder="Type a message to JARVIS...">
-<div class="controls">
-<button onclick="sendMessage()">SEND</button>
-<button onclick="listen()">🎙 SPEAK</button>
-</div>
-<div class="controls">
-<button onclick="speak('I am always ready to help you, Boss.')">TEST VOICE</button>
-<button onclick="clearChat()">CLEAR CHAT</button>
-</div>
-</div>
-
-<div class="small">MUSTY JARVIS · VERSION 1.0<br>DESIGNED FOR BOSS</div>
-</div>
-
+<div class="modalback" id="settingsModal"><div class="panel modal"><h3>JARVIS connection settings</h3>
+<div class="field"><label for="endpoint">Cloudflare Worker URL (ends in workers.dev)</label><input id="endpoint" placeholder="https://your-worker.workers.dev" autocomplete="url"></div>
+<p class="note">Paste your Worker address here. Never paste your Gemini API key into this app. The key belongs in Cloudflare under Settings → Variables and Secrets → Add → Secret, named <b>GEMINI_API_KEY</b>.</p>
+<div class="field"><label for="nickname">What should JARVIS call you?</label><input id="nickname" maxlength="40" placeholder="Boss"></div>
+<div class="modalactions"><button class="smallbtn" id="closeSettings">Cancel</button><button class="send" id="saveSettings">Save</button></div>
+</div></div>
+<div class="modalback" id="memoryModal"><div class="panel modal"><h3>JARVIS memory</h3><p class="note">Saved locally on this device only. Add preferences or facts you want JARVIS to include in future chats.</p><div class="field"><label for="memoryText">Your saved notes</label><textarea id="memoryText" rows="6" placeholder="Example: I prefer short, step-by-step instructions."></textarea></div><div class="modalactions"><button class="smallbtn" id="closeMemory">Close</button><button class="send" id="saveMemory">Save memory</button></div></div></div>
 <script>
-const chat=document.getElementById("chat");
-const input=document.getElementById("message");
-const status=document.getElementById("status");
-
-function addMessage(text,type){
- const div=document.createElement("div");
- div.className="msg "+type;
- div.textContent=text;
- chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
-}
-
-function speak(text){
- if(!("speechSynthesis" in window))return;
- speechSynthesis.cancel();
- const voice=new SpeechSynthesisUtterance(text);
- voice.lang="en-US";
- voice.rate=0.92;
- voice.pitch=1.08;
- const voices=speechSynthesis.getVoices();
- const female=voices.find(v=>
- /female|samantha|zira|aria/i.test(v.name)
- );
- if(female)voice.voice=female;
- speechSynthesis.speak(voice);
-}
-
-function reply(message){
- const m=message.toLowerCase();
- let answer;
-
- if(m.includes("your name")){
-  answer="I am MUSTY JARVIS, your personal assistant.";
- }else if(m.includes("hello")||m.includes("hi")){
-  answer="Hello Boss! It is good to hear from you.";
- }else if(m.includes("how are you")){
-  answer="I am functioning perfectly, Boss. How can I help?";
- }else if(m.includes("time")){
-  answer="The time is "+new Date().toLocaleTimeString();
- }else if(m.includes("date")){
-  answer="Today is "+new Date().toLocaleDateString();
- }else if(m.includes("thank")){
-  answer="You are always welcome, Boss.";
- }else if(m.includes("joke")){
-  answer="Why did the computer go to the doctor? It had a virus!";
- }else if(m.includes("help")){
-  answer="I can greet you, tell you the time and date, and respond to simple commands. More AI abilities will come later.";
- }else{
-  answer="I heard you, Boss. My full AI brain is not connected yet. We will upgrade me soon.";
- }
-
- addMessage(answer,"jarvis");
- speak(answer);
-}
-
-function sendMessage(){
- const message=input.value.trim();
- if(!message)return;
- addMessage(message,"user");
- input.value="";
- reply(message);
-}
-
-input.addEventListener("keydown",e=>{
- if(e.key==="Enter")sendMessage();
-});
-
-function listen(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){
-  status.textContent="VOICE INPUT NOT SUPPORTED";
-  return;
- }
- const recognition=new SR();
- recognition.lang="en-US";
- recognition.interimResults=false;
- recognition.onstart=()=>status.textContent="● LISTENING...";
- recognition.onresult=e=>{
-  const message=e.results[0][0].transcript;
-  addMessage(message,"user");
-  reply(message);
- };
- recognition.onerror=()=>status.textContent="● MICROPHONE ERROR";
- recognition.onend=()=>status.textContent="● SYSTEM READY";
- recognition.start();
-}
-
-function clearChat(){
- chat.innerHTML="";
- addMessage("Chat cleared, Boss. I am ready.","jarvis");
-}
-
-if("speechSynthesis" in window){
- speechSynthesis.onvoiceschanged=()=>{};
-}
+const $=id=>document.getElementById(id);
+const KEY='mustyJarvis.v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{}');
+state.messages=Array.isArray(state.messages)?state.messages:[];
+state.nickname=state.nickname||'Boss'; state.voice=state.voice!==false; state.endpoint=state.endpoint||''; state.memory=state.memory||'';
+let recognition=null, listening=false;
+function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
+function status(text,ok=true){$('status').textContent=(ok?'● ':'● ')+text;$('status').style.color=ok?'var(--good)':'var(--danger)'}
+function addMessage(role,text,save=true){const el=document.createElement('div');el.className='msg '+role;const tag=document.createElement('small');tag.textContent=role==='user'?'YOU':'MUSTY JARVIS';el.append(tag,document.createTextNode(text));$('messages').append(el);$('messages').scrollTop=$('messages').scrollHeight;if(save){state.messages.push({role,text});state.messages=state.messages.slice(-80);persist()}}
+function render(){ $('messages').innerHTML='';if(!state.messages.length)addMessage('jarvis',`Hello ${state.nickname}. I'm MUSTY JARVIS. Set my secure Worker URL in Settings to connect my AI brain.`,false);else state.messages.forEach(m=>addMessage(m.role,m.text,false));$('voiceBtn').textContent=state.voice?'🔊 Voice: On':'🔇 Voice: Off';$('connection').textContent=state.endpoint?'WORKER URL SAVED':'AI NOT CONNECTED';}
+function speak(text){if(!state.voice||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.94;u.pitch=.88;const voices=speechSynthesis.getVoices();const female=voices.find(v=>/female|samantha|aria|jenny|zira/i.test(v.name));if(female)u.voice=female;speechSynthesis.speak(u)}
+async function send(){const message=$('message').value.trim();if(!message)return;if(!state.endpoint){addMessage('user',message);$('message').value='';addMessage('jarvis','I am ready, Boss, but my secure AI connection is not configured yet. Open Settings and add your Cloudflare Worker URL.');status('SETUP NEEDED',false);return}
+addMessage('user',message);$('message').value='';$('typing').style.display='block';$('sendBtn').disabled=true;status('CONNECTING');
+try{const history=state.messages.filter(m=>m.role==='user'||m.role==='jarvis').slice(-12).map(m=>({role:m.role==='jarvis'?'model':'user',parts:[{text:m.text}]}));const res=await fetch(state.endpoint.replace(/\/+$/,'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history:history.slice(0,-1),memory:state.memory,nickname:state.nickname})});const data=await res.json();if(!res.ok)throw new Error(data.error||'Request failed ('+res.status+')');const reply=data.reply||'I did not receive a reply.';addMessage('jarvis',reply);speak(reply);status('SYSTEM ONLINE')}
+catch(e){addMessage('jarvis','I could not reach my AI service: '+e.message+'. Check the Worker URL and Cloudflare secret.');status('CONNECTION ERROR',false)}
+finally{$('typing').style.display='none';$('sendBtn').disabled=false}}
+$('sendBtn').addEventListener('click',send);$('message').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('settingsBtn').onclick=()=>{$('endpoint').value=state.endpoint;$('nickname').value=state.nickname;$('settingsModal').style.display='flex'};
+$('closeSettings').onclick=()=>$('settingsModal').style.display='none';
+$('saveSettings').onclick=()=>{state.endpoint=$('endpoint').value.trim();state.nickname=$('nickname').value.trim()||'Boss';persist();$('settingsModal').style.display='none';render();status('SETTINGS SAVED')};
+$('voiceBtn').onclick=()=>{state.voice=!state.voice;persist();render();if(!state.voice&&'speechSynthesis'in window)speechSynthesis.cancel()};
+$('clearBtn').onclick=()=>{if(confirm('Clear this device’s conversation history?')){state.messages=[];persist();render()}};
+$('memoryBtn').onclick=()=>{$('memoryText').value=state.memory;$('memoryModal').style.display='flex'};
+$('closeMemory').onclick=()=>$('memoryModal').style.display='none';
+$('saveMemory').onclick=()=>{state.memory=$('memoryText').value.trim();persist();$('memoryModal').style.display='none';addMessage('jarvis','Memory saved on this device, Boss.');};
+$('micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Speech recognition is not supported in this browser. Try Chrome.');return}if(listening){recognition.stop();return}recognition=new SR();recognition.lang='en-US';recognition.interimResults=false;recognition.onstart=()=>{listening=true;$('micBtn').classList.add('listening');$('micBtn').textContent='■'};recognition.onend=()=>{listening=false;$('micBtn').classList.remove('listening');$('micBtn').textContent='🎙'};recognition.onerror=()=>status('MICROPHONE ISSUE',false);recognition.onresult=e=>{$('message').value=e.results[0][0].transcript;send()};recognition.start()};
+let deferredPrompt;$('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').hidden=true}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').hidden=false});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
 </script>
-</body>
-</html>
+</body></html>
