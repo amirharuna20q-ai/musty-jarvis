@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUSTY JARVIS</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b16;color:#e8f5ff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;
+}
+.app{width:100%;max-width:480px;padding:22px}
+header{text-align:center;padding:25px 0}
+h1{color:#39dfff;letter-spacing:5px}
+.sub{color:#799bb5;font-size:12px}
+.core{
+ width:155px;height:155px;border-radius:50%;
+ margin:25px auto;background:#071e32;
+ border:3px solid #20cfff;
+ box-shadow:0 0 35px #00bfff66,inset 0 0 25px #00bfff55;
+ display:flex;align-items:center;justify-content:center;
+ font-size:48px;
+ animation:pulse 3s infinite;
+}
+@keyframes pulse{
+ 50%{box-shadow:0 0 55px #00cfff99,inset 0 0 35px #00cfff77}
+}
+.status{text-align:center;color:#39dfff;font-size:13px}
+.panel{
+ background:#0c1929;border:1px solid #193b57;
+ border-radius:15px;padding:15px;margin-top:20px;
+}
+#chat{height:240px;overflow:auto;font-size:14px}
+.msg{padding:10px;margin:8px 0;border-radius:10px;line-height:1.5}
+.jarvis{background:#102c42;color:#bdeaff}
+.user{background:#123d4a;text-align:right}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #246080;background:#071321;
+ color:white;font-size:15px;outline:none
+}
+button{
+ padding:13px;border:1px solid #20cfff;
+ background:#09263a;color:#42dfff;
+ border-radius:10px;font-weight:bold;
+}
+.controls{display:flex;gap:8px;margin-top:12px}
+.controls button{flex:1}
+button:active{background:#14506b}
+.small{text-align:center;color:#67859c;font-size:11px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="sub">PERSONAL AI COMPANION</div>
+<h1>MUSTY JARVIS</h1>
+<div class="sub">YOUR SYSTEM IS ONLINE</div>
+</header>
+
+<div class="core">🤖</div>
+<div class="status" id="status">● SYSTEM READY</div>
+
+<div class="panel">
+<div id="chat">
+<div class="msg jarvis">Hello Boss. I am MUSTY JARVIS. How can I help you?</div>
+</div>
+</div>
+
+<div class="panel">
+<input id="message" placeholder="Type a message to JARVIS...">
+<div class="controls">
+<button onclick="sendMessage()">SEND</button>
+<button onclick="listen()">🎙 SPEAK</button>
+</div>
+<div class="controls">
+<button onclick="speak('I am always ready to help you, Boss.')">TEST VOICE</button>
+<button onclick="clearChat()">CLEAR CHAT</button>
+</div>
+</div>
+
+<div class="small">MUSTY JARVIS · VERSION 1.0<br>DESIGNED FOR BOSS</div>
+</div>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("message");
+const status=document.getElementById("status");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const voice=new SpeechSynthesisUtterance(text);
+ voice.lang="en-US";
+ voice.rate=0.92;
+ voice.pitch=1.08;
+ const voices=speechSynthesis.getVoices();
+ const female=voices.find(v=>
+ /female|samantha|zira|aria/i.test(v.name)
+ );
+ if(female)voice.voice=female;
+ speechSynthesis.speak(voice);
+}
+
+function reply(message){
+ const m=message.toLowerCase();
+ let answer;
+
+ if(m.includes("your name")){
+  answer="I am MUSTY JARVIS, your personal assistant.";
+ }else if(m.includes("hello")||m.includes("hi")){
+  answer="Hello Boss! It is good to hear from you.";
+ }else if(m.includes("how are you")){
+  answer="I am functioning perfectly, Boss. How can I help?";
+ }else if(m.includes("time")){
+  answer="The time is "+new Date().toLocaleTimeString();
+ }else if(m.includes("date")){
+  answer="Today is "+new Date().toLocaleDateString();
+ }else if(m.includes("thank")){
+  answer="You are always welcome, Boss.";
+ }else if(m.includes("joke")){
+  answer="Why did the computer go to the doctor? It had a virus!";
+ }else if(m.includes("help")){
+  answer="I can greet you, tell you the time and date, and respond to simple commands. More AI abilities will come later.";
+ }else{
+  answer="I heard you, Boss. My full AI brain is not connected yet. We will upgrade me soon.";
+ }
+
+ addMessage(answer,"jarvis");
+ speak(answer);
+}
+
+function sendMessage(){
+ const message=input.value.trim();
+ if(!message)return;
+ addMessage(message,"user");
+ input.value="";
+ reply(message);
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+  status.textContent="VOICE INPUT NOT SUPPORTED";
+  return;
+ }
+ const recognition=new SR();
+ recognition.lang="en-US";
+ recognition.interimResults=false;
+ recognition.onstart=()=>status.textContent="● LISTENING...";
+ recognition.onresult=e=>{
+  const message=e.results[0][0].transcript;
+  addMessage(message,"user");
+  reply(message);
+ };
+ recognition.onerror=()=>status.textContent="● MICROPHONE ERROR";
+ recognition.onend=()=>status.textContent="● SYSTEM READY";
+ recognition.start();
+}
+
+function clearChat(){
+ chat.innerHTML="";
+ addMessage("Chat cleared, Boss. I am ready.","jarvis");
+}
+
+if("speechSynthesis" in window){
+ speechSynthesis.onvoiceschanged=()=>{};
+}
+</script>
+</body>
+</html>
